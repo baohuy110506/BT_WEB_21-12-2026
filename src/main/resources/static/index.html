@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportDesk — Chat Hỗ trợ Khách hàng với WebSocket &amp; Spring Boot</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">
+      <div class="brand-icon">SD</div>
+      <span>SupportDesk LiveChat</span>
+    </a>
+    <div class="topbar-actions">
+      <a href="/customer.html" class="btn btn-outline btn-sm">Cổng Khách hàng</a>
+      <a href="/agent.html" class="btn btn-primary btn-sm">Bảng Nhân viên</a>
+    </div>
+  </header>
+
+  <main class="hero">
+    <section class="hero-header">
+      <span class="hero-tag">Spring Boot 3 + WebSocket (RFC 6455) + STOMP 1.2</span>
+      <h1>Hệ thống Chat Hỗ trợ Khách hàng Thời gian thực</h1>
+      <p>
+        Ứng dụng minh họa cơ chế giao tiếp hai chiều toàn phần (Full-Duplex) qua WebSocket và giao thức STOMP
+        trên nền Spring Boot. Hãy mở đồng thời <strong>Cổng Khách hàng</strong> và <strong>Bảng Nhân viên</strong>
+        ở hai tab trình duyệt để trải nghiệm chat trực tuyến.
+      </p>
+    </section>
+
+    <section class="role-grid">
+      <article class="card role-card">
+        <h2>1. Cổng Khách hàng (Customer)</h2>
+        <p>Tạo yêu cầu hỗ trợ mới theo chủ đề, trò chuyện trực tiếp với nhân viên tư vấn và đánh giá chất lượng phục vụ.</p>
+        <ul class="feature-list">
+          <li>Tạo phiên hỗ trợ tức thời &amp; lưu lịch sử trên H2 Database</li>
+          <li>Nhận tin nhắn &amp; trạng thái "đang nhập..." thời gian thực</li>
+          <li>Đánh giá 1–5 sao &amp; gửi phản hồi sau khi kết thúc phiên</li>
+          <li>Tích hợp <strong>WebSocket STOMP Frame Monitor</strong> quan sát gói tin</li>
+        </ul>
+        <a href="/customer.html" class="btn btn-primary" target="_blank">Mở Cổng Khách hàng →</a>
+      </article>
+
+      <article class="card role-card">
+        <h2>2. Bảng Nhân viên (Support Agent)</h2>
+        <p>Theo dõi hàng đợi khách hàng trực tiếp, tiếp nhận phiên hỗ trợ, sử dụng câu trả lời nhanh và xem thống kê.</p>
+        <ul class="feature-list">
+          <li>Tự động cập nhật danh sách phiên mới qua <code>/topic/agent/rooms</code></li>
+          <li>Lọc theo trạng thái: Đang chờ, Đang hỗ trợ, Đã đóng</li>
+          <li>Tiếp nhận (Claim), trả lời nhanh (Quick Replies), đóng phiên</li>
+          <li>Thống kê trực tiếp số phiên, điểm đánh giá &amp; kết nối WebSocket</li>
+        </ul>
+        <a href="/agent.html" class="btn btn-success" target="_blank">Mở Bảng Nhân viên →</a>
+      </article>
+    </section>
+
+    <section class="card architecture-card">
+      <h3>Luồng hoạt động WebSocket + STOMP trong hệ thống</h3>
+      <div class="flow-grid">
+        <div class="flow-item">
+          <strong>1. HTTP Upgrade Handshake</strong>
+          <p>Trình duyệt gửi yêu cầu <code>Upgrade: websocket</code> tới endpoint của Spring Boot và nhận phản hồi <code>101 Switching Protocols</code>.</p>
+          <code>ws://localhost:8080/ws-support</code>
+        </div>
+        <div class="flow-item">
+          <strong>2. STOMP CONNECT &amp; SUBSCRIBE</strong>
+          <p>Client gửi khung <code>CONNECT</code>, nhận <code>CONNECTED</code> rồi đăng ký nhận sự kiện phòng chat và hàng đợi.</p>
+          <code>/topic/room/{roomId}</code>
+        </div>
+        <div class="flow-item">
+          <strong>3. Gửi tin nhắn Full-Duplex</strong>
+          <p>Client gửi khung <code>SEND</code> tới controller <code>@MessageMapping</code>; server lưu DB và broadcast ngay lập tức.</p>
+          <code>/app/chat.send</code>
+        </div>
+        <div class="flow-item">
+          <strong>4. Typing &amp; Đồng bộ trạng thái</strong>
+          <p>Thông báo đang gõ phím, tiếp nhận phòng, đóng phiên và đánh giá đều đồng bộ tức thời không cần reload.</p>
+          <code>/app/chat.typing</code>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Khách hàng — SupportDesk LiveChat</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">
+      <div class="brand-icon">SD</div>
+      <span>SupportDesk — Khách hàng</span>
+    </a>
+    <div class="topbar-actions">
+      <span id="wsStatusBadge" class="badge badge-disconnected">
+        <span class="badge-dot"></span> Chưa kết nối WS
+      </span>
+      <a href="/agent.html" target="_blank" class="btn btn-outline btn-sm">Mở tab Nhân viên</a>
+    </div>
+  </header>
+
+  <main class="customer-container">
+    <section id="startSection" class="card start-form-card">
+      <h2>Bắt đầu trò chuyện hỗ trợ</h2>
+      <p class="subtitle">Nhập thông tin bên dưới để kết nối trực tiếp với đội ngũ chăm sóc khách hàng qua WebSocket.</p>
+
+      <form id="createRoomForm">
+        <div class="form-group">
+          <label for="customerName">Họ và tên *</label>
+          <input id="customerName" class="input" type="text" placeholder="Ví dụ: Nguyễn Văn An" required maxlength="100" />
+        </div>
+
+        <div class="form-group">
+          <label for="customerEmail">Email (tuỳ chọn)</label>
+          <input id="customerEmail" class="input" type="email" placeholder="an.nguyen@example.com" maxlength="150" />
+        </div>
+
+        <div class="form-group">
+          <label for="topic">Chủ đề cần hỗ trợ *</label>
+          <select id="topic" class="select" required>
+            <option value="Đơn hàng & Giao nhận">Đơn hàng &amp; Giao nhận</option>
+            <option value="Thanh toán & Hóa đơn">Thanh toán &amp; Hóa đơn</option>
+            <option value="Hỗ trợ Kỹ thuật">Hỗ trợ Kỹ thuật</option>
+            <option value="Bảo hành & Đổi trả">Bảo hành &amp; Đổi trả</option>
+            <option value="Tư vấn Sản phẩm">Tư vấn Sản phẩm</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="initialMessage">Nội dung cần hỗ trợ</label>
+          <textarea id="initialMessage" class="textarea" rows="3" placeholder="Mô tả ngắn vấn đề bạn đang gặp phải..." maxlength="2000"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="startChatBtn">
+          Bắt đầu chat hỗ trợ
+        </button>
+      </form>
+    </section>
+
+    <section id="chatSection" class="card chat-shell hidden">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <h3>
+            <span id="roomTitle">Phiên hỗ trợ</span>
+            <span id="roomStatusBadge" class="badge badge-waiting">Đang chờ nhân viên</span>
+          </h3>
+          <div class="chat-header-meta" id="roomMeta"></div>
+        </div>
+        <div class="topbar-actions">
+          <button id="endChatBtn" class="btn btn-outline btn-sm">Kết thúc</button>
+          <button id="newChatBtn" class="btn btn-primary btn-sm hidden">Tạo phiên mới</button>
+        </div>
+      </div>
+
+      <div id="messagesContainer" class="chat-messages"></div>
+
+      <div id="typingIndicator" class="typing-indicator"></div>
+
+      <div id="ratingBox" class="rating-box hidden">
+        <strong>Đánh giá chất lượng hỗ trợ của chúng tôi</strong>
+        <div class="stars" id="starContainer">
+          <button type="button" class="star-btn" data-star="1">★</button>
+          <button type="button" class="star-btn" data-star="2">★</button>
+          <button type="button" class="star-btn" data-star="3">★</button>
+          <button type="button" class="star-btn" data-star="4">★</button>
+          <button type="button" class="star-btn" data-star="5">★</button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input id="feedbackInput" class="input" type="text" placeholder="Nhận xét thêm (tuỳ chọn)..." maxlength="500" />
+          <button id="submitRatingBtn" class="btn btn-primary btn-sm">Gửi đánh giá</button>
+        </div>
+        <div id="ratingSuccess" class="hidden" style="color: #047857; font-size: 0.86rem; font-weight: 600;"></div>
+      </div>
+
+      <form id="messageForm" class="chat-input-bar">
+        <input id="messageInput" class="input" type="text" placeholder="Nhập tin nhắn của bạn..." autocomplete="off" maxlength="2000" />
+        <button type="submit" class="btn btn-primary" id="sendMsgBtn">Gửi</button>
+      </form>
+    </section>
+  </main>
+
+  <aside id="wsMonitor" class="ws-monitor collapsed">
+    <div class="ws-monitor-header">
+      <span>WebSocket STOMP Frame Monitor <span class="ws-frame-count">(0)</span></span>
+      <span>▲ / ▼</span>
+    </div>
+    <div class="ws-monitor-body"></div>
+  </aside>
+
+  <script src="/js/stomp-client.js"></script>
+  <script src="/js/customer.js"></script>
+</body>
+</html>
