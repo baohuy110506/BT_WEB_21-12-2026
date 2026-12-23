@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Nhân viên Hỗ trợ — SupportDesk LiveChat</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">
+      <div class="brand-icon">SD</div>
+      <span>SupportDesk — Nhân viên Hỗ trợ</span>
+    </a>
+    <div class="topbar-actions">
+      <label for="agentNameInput" style="font-size: 0.82rem; color: var(--text-secondary); font-weight: 600;">Nhân viên:</label>
+      <input id="agentNameInput" class="input" style="width: 180px; padding: 6px 10px; font-size: 0.85rem;" value="Nguyễn Minh Anh" />
+      <span id="wsStatusBadge" class="badge badge-disconnected">
+        <span class="badge-dot"></span> Chưa kết nối WS
+      </span>
+      <a href="/customer.html" target="_blank" class="btn btn-outline btn-sm">Mở tab Khách hàng</a>
+    </div>
+  </header>
+
+  <main class="agent-layout">
+    <aside class="agent-sidebar">
+      <div class="stats-strip">
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="statWaiting">0</div>
+          <div class="stat-mini-label">Đang chờ</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="statActive">0</div>
+          <div class="stat-mini-label">Đang hỗ trợ</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="statClosed">0</div>
+          <div class="stat-mini-label">Đã đóng</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-val" id="statRating">-</div>
+          <div class="stat-mini-label">★ TB</div>
+        </div>
+      </div>
+
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-filter="ALL">Tất cả</button>
+        <button class="filter-tab" data-filter="WAITING">Chờ</button>
+        <button class="filter-tab" data-filter="ACTIVE">Đang chat</button>
+        <button class="filter-tab" data-filter="CLOSED">Đã đóng</button>
+      </div>
+
+      <div id="roomList" class="room-list"></div>
+    </aside>
+
+    <section class="agent-main">
+      <div id="emptyState" class="empty-state">
+        <h3>Chọn một phiên hỗ trợ từ danh sách bên trái</h3>
+        <p>Khi có khách hàng mới mở chat, phòng sẽ tự động xuất hiện qua WebSocket (<code>/topic/agent/rooms</code>).</p>
+      </div>
+
+      <div id="agentChatPanel" class="chat-shell hidden" style="height: 100%; border-radius: 0; border: none;">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <h3>
+              <span id="activeRoomTitle">Phiên hỗ trợ</span>
+              <span id="activeRoomStatus" class="badge badge-waiting">WAITING</span>
+            </h3>
+            <div class="chat-header-meta" id="activeRoomMeta"></div>
+          </div>
+          <div class="topbar-actions">
+            <button id="claimRoomBtn" class="btn btn-success btn-sm">Tiếp nhận hỗ trợ</button>
+            <button id="closeRoomBtn" class="btn btn-danger btn-sm">Kết thúc phiên</button>
+          </div>
+        </div>
+
+        <div id="agentMessages" class="chat-messages"></div>
+
+        <div id="agentTypingIndicator" class="typing-indicator"></div>
+
+        <div id="quickReplies" class="quick-replies">
+          <button type="button" class="quick-reply-chip" data-text="Xin chào! Tôi có thể hỗ trợ gì cho bạn hôm nay ạ?">Chào hỏi</button>
+          <button type="button" class="quick-reply-chip" data-text="Bạn vui lòng cung cấp mã đơn hàng hoặc email đăng ký để tôi kiểm tra nhé.">Xin mã đơn</button>
+          <button type="button" class="quick-reply-chip" data-text="Vui lòng chờ khoảng 1-2 phút, tôi đang kiểm tra thông tin cho bạn ạ.">Đang kiểm tra</button>
+          <button type="button" class="quick-reply-chip" data-text="Vấn đề của bạn đã được xử lý xong. Bạn còn cần hỗ trợ thêm gì không ạ?">Đã xử lý xong</button>
+        </div>
+
+        <form id="agentMessageForm" class="chat-input-bar">
+          <input id="agentMessageInput" class="input" type="text" placeholder="Nhập phản hồi cho khách hàng..." autocomplete="off" maxlength="2000" />
+          <button type="submit" class="btn btn-primary" id="agentSendBtn">Gửi</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <aside id="wsMonitor" class="ws-monitor collapsed">
+    <div class="ws-monitor-header">
+      <span>WebSocket STOMP Frame Monitor <span class="ws-frame-count">(0)</span></span>
+      <span>▲ / ▼</span>
+    </div>
+    <div class="ws-monitor-body"></div>
+  </aside>
+
+  <script src="/js/stomp-client.js"></script>
+  <script src="/js/agent.js"></script>
+</body>
+</html>
